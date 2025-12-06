@@ -20,6 +20,7 @@ mod state;
 
 use routes::*;
 use state::AppState;
+use errors::rError;
 
 #[actix_rt::main]
 async fn main() -> io::Result<()> {
@@ -35,8 +36,12 @@ async fn main() -> io::Result<()> {
     let app = move || {
         App::new()
             .app_data(shared_data.clone())
+            .app_data(web::JsonConfig::default().error_handler(|_err, _req| {
+                rError::InvalidInput("Please provide valid Json input".to_string()).into()
+            }))
             .configure(general_routes)
             .configure(course_routes)
+            .configure(teacher_routes)
     };
     return HttpServer::new(app).bind("127.0.0.1:3000")?.run().await;
 }

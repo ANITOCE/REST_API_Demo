@@ -8,11 +8,13 @@ pub enum rError {
     DBError(String),
     ActixError(String),
     NotFound(String),
+    InvalidInput(String),
 }
 #[derive(Debug, Serialize)]
 pub struct rErrorResponse {
     error_message: String,
 }
+
 impl rError {
     fn error_response(&self) -> String {
         match self {
@@ -28,6 +30,10 @@ impl rError {
                 println!("Not found error occurred: {:?}", msg);
                 msg.into()
             }
+            rError::InvalidInput(msg) => {
+                println!("Invalid input error occurred: {:?}", msg);
+                msg.into()
+            }
         }
     }
 }
@@ -39,6 +45,7 @@ impl error::ResponseError for rError {
                 StatusCode::INTERNAL_SERVER_ERROR
             }
             rError::NotFound(_msg) => StatusCode::NOT_FOUND,
+            rError::InvalidInput(_msg) => StatusCode::BAD_REQUEST,
         }
     }
     fn error_response(&self) -> HttpResponse {
